@@ -20,6 +20,10 @@ HOSTS_INVENTORY_FILE : /path/inventory.csv
 ; May be overridden in the command-line as: -k <key_column>
 IP_OR_HOST_COLUMN : IP_Address
 
+; Optional, uncomment to skip hosts whose value in this inventory column is No/False/N/empty.
+; If the column is not present in the inventory file, all hosts are processed.
+;ENABLE_COLUMN_NAME : Enabled
+
 ; Define the string format displayed when processing hosts.
 ;   $HF_# where # is the column number from the inventory file above.
 ; Try ./reach.py --host_fields to display the column headers
