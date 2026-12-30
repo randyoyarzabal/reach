@@ -103,6 +103,11 @@ class BaseREOSSHWorker(object):
             self.current_host = host
             self.host_or_ip = self.hosts.get_row_val(name=config[IP_OR_HOST_COLUMN])
 
+            if not self.is_host_enabled():
+                self.log(logging.DEBUG, self.host_or_ip + ' - disabled by ' + config[
+                    ENABLE_COLUMN_NAME] + ' column == Skipping', False)
+                continue
+
             if config[FILTER_STRING]:
                 try:
                     # TODO: Handle complex conditions with mixed & and |
@@ -405,6 +410,24 @@ class BaseREOSSHWorker(object):
             if col == config[IP_OR_HOST_COLUMN]:
                 col = col + " (Key Column)"
             print('$HF_%s = %s' % (str(i + 1), col))
+
+    def is_host_enabled(self):
+        """
+        Check whether the current host is enabled when ENABLE_COLUMN_NAME is configured.
+        Returns True if the option is unset or the column is absent from the inventory file.
+        """
+        col_name = config.get(ENABLE_COLUMN_NAME, '')
+        if not col_name or not self.hosts.header_list or col_name not in self.hosts.header_list:
+            return True
+
+        value = str(self.current_host.get(col_name, '')).strip().lower()
+        if value in VALID_YES:
+            return True
+        if value not in VALID_NO:
+            self.log(logging.WARNING,
+                     self.host_or_ip + " - unrecognized value '" + value + "' in '" + col_name + "' column; skipping.",
+                     False)
+        return False
 
     def __eval_condition(self, filter):
         """
